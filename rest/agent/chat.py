@@ -12,7 +12,7 @@ except ImportError:
 import json
 from copy import deepcopy
 
-from rest.agent.chunk.sequential import sequential_chunk
+from rest.agent.chunk.recursive import RecursiveCharacterTextSplitter
 from rest.agent.context.tree import SpanNode
 from rest.agent.filter.feature import (log_feature_selector,
                                        span_feature_selector)
@@ -263,7 +263,8 @@ class Chat:
         r"""Get the context message.
         """
         # Make this more efficient.
-        context_chunks = list(sequential_chunk(context))
+        text_splitter = RecursiveCharacterTextSplitter()
+        context_chunks = text_splitter.split_text(context)
         if len(context_chunks) == 1:
             return [(f"\n\nHere is the structure of the tree with related "
                      "information:\n\n"
