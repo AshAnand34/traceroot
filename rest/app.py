@@ -13,6 +13,7 @@ except ImportError:
 
 from rest.client.jaeger_client import TraceRootJaegerClient
 from rest.routers.auth import router as auth_router
+from rest.routers.auth.google import router as google_auth_router
 from rest.routers.explore import ExploreRouter
 from rest.routers.integrate import IntegrateRouter
 
@@ -76,6 +77,7 @@ class App:
             prefix="/v1/auth",
             tags=["auth"],
         )
+        app.include_router(google_auth_router, prefix="/v1/auth", tags=["auth"])
 
     def add_middleware(self):
         allow_origins = [

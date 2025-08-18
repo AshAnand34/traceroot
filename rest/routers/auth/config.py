@@ -27,6 +27,10 @@ class AuthSettings(BaseModel):
     COGNITO_CLIENT_SECRET: str
     COGNITO_ISSUER: str
     AWS_REGION: str = "us-west-2"  # Default to us-west-2 if not specified
+    # Optional Google OAuth settings
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_ISSUER: str = "https://accounts.google.com"
 
     @classmethod
     def from_env(cls) -> "AuthSettings":
@@ -42,6 +46,9 @@ class AuthSettings(BaseModel):
                                      ""),
             AWS_REGION=os.getenv("AWS_REGION",
                                  "us-west-2"),
+            GOOGLE_CLIENT_ID=os.getenv("GOOGLE_CLIENT_ID", ""),
+            GOOGLE_CLIENT_SECRET=os.getenv("GOOGLE_CLIENT_SECRET", ""),
+            GOOGLE_ISSUER=os.getenv("GOOGLE_ISSUER", "https://accounts.google.com"),
         )
 
         # Log configuration

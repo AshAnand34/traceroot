@@ -39,21 +39,32 @@ async def auth_callback(request: Request, state: str) -> JSONResponse:
         id_token = auth_state.tokens.get("idToken")
         user_info = auth_state.userInfo
 
-        # Verify both tokens
-        access_claims = verify_cognito_token(access_token, "access")
+        # Verify tokens (supports Cognito and Google-issued tokens)
+        access_claims = None
+        id_claims = None
+        if access_token:
+            access_claims = verify_cognito_token(access_token, "access")
 
-        id_claims = verify_cognito_token(id_token, "id")
+        if id_token:
+            id_claims = verify_cognito_token(id_token, "id")
+
+        id_claims = id_claims or {}
+        access_claims = access_claims or {}
 
         # Create session data
+        # Normalize common claim names across providers
+        given_name = id_claims.get('given_name') or id_claims.get('givenName') or user_info.get('given_name')
+        family_name = id_claims.get('family_name') or id_claims.get('familyName') or user_info.get('family_name')
+        email = id_claims.get('email') or user_info.get('email')
+
         session_data = {
-            "user_id": user_info.get("sub"),
-            "email": user_info.get("email"),
-            "given_name": id_claims.get("given_name"),
-            "family_name": id_claims.get("family_name"),
+            "user_id": user_info.get("sub") or id_claims.get('sub'),
+            "email": email,
+            "given_name": given_name,
+            "family_name": family_name,
             "token_use": access_claims.get("token_use"),
-            "scope": access_claims.get("scope",
-                                       "").split(),
-            "company": id_claims.get("custom:company"),
+            "scope": access_claims.get("scope", "").split(),
+            "company": id_claims.get("custom:company") or id_claims.get('hd'),
             "title": id_claims.get("custom:title"),
         }
 
